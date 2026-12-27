@@ -7,13 +7,13 @@
 
 ## English
 
-**IT Restructure 0.1.0** — Separates IT and financial offices: IT employs many more people and earns more per tile (and still produces goods); financial offices make the most money when covered by both the Stock Exchange and the International Trade Building, whose tax bonuses now stack.
+**IT Restructure 0.1.1** — Separates IT and financial offices: IT employs many more people and earns more per tile (and still produces goods); financial offices earn the most inside the Stock Exchange / International Trade Building tax-bonus area.
 
 ### 1. Features
 
 - IT jobs per tile 55 -> 340 (vanilla formula and education mix); IT income base 260 -> 750.
 - Financial income base 140/200/300 -> 233/333/500 (vanilla used the generic office table).
-- Stock Exchange tax bonus 10 -> 20 points; TaxBonus cap 100 -> 200 so two towers add up instead of overlapping.
+- Stock Exchange tax bonus 10 -> 15 points; the two towers overlap as in vanilla (optional switch raises the TaxBonus cap 100 -> 200 so they add up).
 - Weekly income diagnostics (commercial / financial / IT / generic) in a JSONL trace.
 
 ### 2. Install
@@ -37,13 +37,13 @@ Report issues with the game's `output_log.txt`; the mod logs with its own prefix
 
 ## 中文
 
-**IT 产业重构 0.1.0**：把 IT 和金融分开：IT 人多、每块地更挣钱，照样产货物；金融在证券交易所和国际贸易大厦两座大厦都罩着时最挣钱，两座的加税现在可以叠加。
+**IT 产业重构 0.1.1**：把 IT 和金融分开：IT 人多、每块地更挣钱，照样产货物；金融在证券交易所、国际贸易大厦的加税光环里最挣钱。
 
 ### 一、功能
 
 - IT 每格岗位 55 → 340（原版公式和学历比例）；IT 收入基数 260 → 750。
 - 金融收入基数 140/200/300 → 233/333/500（原版金融直接套传统办公的表）。
-- 证券交易所加税 10 → 20 个点；加税池封顶 100 → 200，两座大厦从重叠改成相加。
+- 证券交易所加税 10 → 15 个点；两座大厦照原版重叠（可选开关把加税池封顶 100 → 200，两座相加）。
 - 每周写一条收入诊断（商业 / 金融 / IT / 传统办公）到追踪日志。
 
 ### 二、安装
