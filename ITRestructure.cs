@@ -18,7 +18,9 @@
 //   1. CalculateWorkplaceCount 后缀：IT 每格岗位 55 → 设置值（默认 340），照原版公式和学历比例重算。
 //   2. GetConsumptionRates 后缀：IT 收入基数 260 → 默认 750；金融 1/2/3 级 140/200/300 → 默认 233/333/500（按比例乘，保留原版的 productionRate 缩放）。
 //   3. 证券交易所 prefab 的 m_taxBonus 10 → 默认 20（每座 +20 个税率点；贸易大厦借用同一个点数，原版如此）。
-//   4. 「两座叠加」：Transpiler 把 AddResource 里 TaxBonus 的封顶 100 换成 200，两座都满额时 local = 200 → +40 个点（每座 +20，相加）。关掉 = 原版重叠。
+//   4. 「两座叠加」：Transpiler 把 AddResource 里 TaxBonus 的封顶 100 换成 200，两座都满额时 local = 200 → 两份点数相加。
+//   0.1.1（用户 12-27「覆盖的话就还尊重原来的逻辑……两个 15%，覆盖面也都是 15%」）：默认改回原版重叠（叠加开关默认关），每座 20 → 15 个点；
+//      两座都罩着也只算一份 15。叠加开关保留，想要相加再打开。
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -71,8 +73,8 @@ namespace ITRestructure
 
     public class Mod : IUserMod
     {
-        public const string Version = "0.1.0";
-        public string Name => "IT 产业重构 ITRestructure 0.1.0";
+        public const string Version = "0.1.1";
+        public string Name => "IT 产业重构 ITRestructure 0.1.1";
         public string Description => "IT 办公人更多、每块地更挣钱；金融靠证券交易所和国际贸易大厦两座大厦叠加加税，叠满后最挣钱。传统办公不变。";
         static Settings s => Settings.I;
 
@@ -96,8 +98,8 @@ namespace ITRestructure
             UIx.Slider(fin, "金融 3 级收入基数（默认 500；原版 300）", 50f, 1500f, 1f, s.FinIncomeL3, v => { s.FinIncomeL3 = v; Sv("FinIncomeL3", v); });
 
             var tw = helper.AddGroup("两座大厦（证券交易所、国际贸易大厦；光环范围、距离衰减按原版）");
-            UIx.Slider(tw, "每座大厦给金融楼加几个税率点（默认 20；原版 10。贸易大厦借用这个点数，城里要有证券交易所它才起作用，原版如此）", 0f, 60f, 1f, s.TaxPoints, v => { s.TaxPoints = v; Sv("TaxPoints", v); });
-            UIx.Check(tw, "两座大厦叠加（默认开：两座都罩着就是两份点数相加；关 = 原版重叠，两座加起来也只算一份）", s.Stack, b => { s.Stack = b; Sv("Stack", b); });
+            UIx.Slider(tw, "每座大厦给金融楼加几个税率点（默认 15；原版 10。贸易大厦借用这个点数，城里要有证券交易所它才起作用，原版如此）", 0f, 60f, 1f, s.TaxPoints, v => { s.TaxPoints = v; Sv("TaxPoints", v); });
+            UIx.Check(tw, "两座大厦叠加（默认关 = 原版重叠：两座都罩着也只算一份点数；打开 = 两份相加）", s.Stack, b => { s.Stack = b; Sv("Stack", b); });
 
             var o = helper.AddGroup("其他");
             o.AddButton("恢复默认数值", () => { Settings.I = new Settings(); Settings.Save(); Towers.Apply(); Trace.E("setting_change", "\"key\":\"reset_defaults\""); Debug.Log("[ITRestructure] 已恢复默认值，重开设置页可看到新数值"); });
@@ -107,15 +109,24 @@ namespace ITRestructure
 
     public class Settings
     {
-        public bool Enabled = true, Stack = true;
-        public float ItWorkPerCell = 340f, ItIncome = 750f, FinIncomeL1 = 233f, FinIncomeL2 = 333f, FinIncomeL3 = 500f, TaxPoints = 20f;
-        public int SettingsVersion = 1;
+        public bool Enabled = true, Stack = false;
+        public float ItWorkPerCell = 340f, ItIncome = 750f, FinIncomeL1 = 233f, FinIncomeL2 = 333f, FinIncomeL3 = 500f, TaxPoints = 15f;
+        public int SettingsVersion = 2;
         public static Settings I = new Settings();
         static string FilePath => Path.Combine(DataLocation.localApplicationData, "ITRestructure.xml");
         public static void Load()
         {
             try { if (File.Exists(FilePath)) using (var r = new StreamReader(FilePath)) I = (Settings)new XmlSerializer(typeof(Settings)).Deserialize(r); }
             catch (Exception e) { Debug.LogWarning("[ITRestructure] 读设置失败，用默认值: " + e.Message); I = new Settings(); }
+            // 设置迁移 1 → 2（0.1.1）：用户没动过的才换 —— 每座点数 20 → 15，叠加 开 → 关（改回原版重叠）
+            if (I.SettingsVersion < 2)
+            {
+                var log = new List<string>();
+                if (Mathf.Approximately(I.TaxPoints, 20f)) { I.TaxPoints = 15f; log.Add("每座点数 20→15"); }
+                if (I.Stack) { I.Stack = false; log.Add("叠加 开→关"); }
+                I.SettingsVersion = 2; Save();
+                Debug.Log("[ITRestructure] 设置迁移 v1→v2：" + (log.Count > 0 ? string.Join("；", log.ToArray()) : "无改动"));
+            }
         }
         public static void Save()
         {
